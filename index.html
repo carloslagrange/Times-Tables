@@ -1181,7 +1181,10 @@
     const q = new URLSearchParams(location.search);
     const m = q.get('mode');
     if (m === 'fill' || m === 'multiple') setAnswerMode(m);
-    const lv = LEVELS.find(l => l.id === q.get('level'));
+    // No address option? use this week's level from week.json next to the page (written by the Saturday loader).
+    let weekLevel = null;
+    try { const x = new XMLHttpRequest(); x.open('GET', 'week.json?' + Date.now(), false); x.send(); if (x.status === 200) weekLevel = JSON.parse(x.responseText).level; } catch (e) { /* no file */ }
+    const lv = LEVELS.find(l => l.id === (q.get('level') || weekLevel));
     if (lv) {
       operation = lv.op;
       renderOpToggle();
